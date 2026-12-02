@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b6b7c" />
   <meta name="description" content="Temporizador Tabata e Intervalos para Sport&amp;Nature" />
-  <meta name="app-version" content="1.4.0-cf" />
+  <meta name="app-version" content="1.4.1-cf" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Tabata S&amp;N" />
@@ -2104,11 +2104,14 @@
         snowRafId = requestAnimationFrame(drawSnowFrame);
       }
 
-      // Flag automático durante diciembre (mes 11) con opción manual y limpieza automática en enero
+      // Flag automático de temporada navideña: 1 de diciembre a 10 de enero (desaparece el lunes 11 de enero)
       const nowInit = new Date();
-      const isDecember = nowInit.getMonth() === 11;
+      const nowMonth = nowInit.getMonth();
+      const nowDay = nowInit.getDate();
+      const isXmasSeason = nowMonth === 11 || (nowMonth === 0 && nowDay < 11);
       const forceXmasParam = new URLSearchParams(window.location.search).get('navidad') === '1';
-      const xmasStorageKey = `sportnature_xmas_${nowInit.getFullYear()}_${nowInit.getMonth()}`;
+      const xmasSeasonYear = nowMonth === 11 ? nowInit.getFullYear() : nowInit.getFullYear() - 1;
+      const xmasStorageKey = `sportnature_xmas_season_${xmasSeasonYear}`;
 
       function setChristmasMode(enabled, persist = false) {
         sound.xmasMode = Boolean(enabled);
@@ -2148,7 +2151,7 @@
       });
 
       if (ui.btnChristmas) {
-        if (!isDecember && !forceXmasParam) {
+        if (!isXmasSeason && !forceXmasParam) {
           ui.btnChristmas.style.display = 'none';
         }
         ui.btnChristmas.addEventListener('click', () => {
@@ -2159,7 +2162,7 @@
 
       (() => {
         let initialXmas = forceXmasParam;
-        if (isDecember || forceXmasParam) {
+        if (isXmasSeason || forceXmasParam) {
           try {
             const savedFlag = localStorage.getItem(xmasStorageKey);
             if (savedFlag === 'on') initialXmas = true;
