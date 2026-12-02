@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sportnature-tabata-v4';
+const CACHE_NAME = 'sportnature-tabata-v5';
 const ASSETS = [
   './',
   './index.html',
